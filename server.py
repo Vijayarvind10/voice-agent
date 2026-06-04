@@ -29,6 +29,8 @@ app.add_middleware(
 )
 
 # ── Regex Patterns ────────────────────────────────────────────────────
+RE_COMMAND_SPLIT = re.compile(r'\s+(?:and then|and also|and|then|also)\s+', flags=re.IGNORECASE)
+RE_NORMALISE_SPACE = re.compile(r'\s+')
 RE_TIMER_DURATION = re.compile(r'(\d+)\s*(minute|min|second|sec|hour|hr)')
 RE_TIMER_NUMERIC = re.compile(r'^(\d+)$')
 RE_REPEAT = re.compile(r'(do that again|repeat|again|redo)')
@@ -101,7 +103,7 @@ def wake_score(cmd: str) -> float:
     return min(0.98, 0.91 + (len(cmd) % 5) * 0.01)
 
 def normalise(s: str) -> str:
-    c = re.sub(r'\s+', ' ', s.strip())
+    c = RE_NORMALISE_SPACE.sub(' ', s.strip())
     return c[0].lower() + c[1:] if c else ""
 
 def escape_osascript(s: str) -> str:
@@ -642,7 +644,7 @@ async def execute(plan: dict) -> dict:
 # ── Multi-Command Splitter ────────────────────────────────────────────
 def split_commands(text: str) -> list:
     """Split "do X and then Y" into multiple commands."""
-    parts = re.split(r'\s+(?:and then|and also|and|then|also)\s+', text, flags=re.IGNORECASE)
+    parts = RE_COMMAND_SPLIT.split(text)
     return [p.strip() for p in parts if p.strip()]
 
 
