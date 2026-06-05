@@ -1,0 +1,3 @@
+## 2026-06-05 - Avoid synchronous subprocess calls in async FastAPI handlers
+**Learning:** Using synchronous subprocess methods like `subprocess.run` or `subprocess.getoutput` inside async FastAPI handlers or helper functions blocks the event loop, causing latency spikes and potential stalling when processing multiple concurrent I/O-bound tasks.
+**Action:** Use asynchronous alternatives like `asyncio.create_subprocess_exec` (via the existing `await run_cmd` utility) for all subprocess execution, especially in functions like `run_osascript`, to ensure non-blocking concurrent handling and significantly reduce lag.
