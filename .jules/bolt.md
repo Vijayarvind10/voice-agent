@@ -1,0 +1,3 @@
+## 2026-06-06 - Optimized Canvas Animation Loops
+**Learning:** In `index.html` canvas animation loops (e.g., `drawStars` and `drawVis`), using dynamic string interpolation for colors (like `rgba()`) and array instantiations (such as `new Uint8Array()`) causes high Garbage Collection pressure, leading to micro-stutters.
+**Action:** Use constant `fillStyle` strings and mutate `globalAlpha` instead for `drawStars`. Precalculate color arrays and hoist typed arrays out of the loop for `drawVis` to prevent GC pressure and optimize rendering performance.
