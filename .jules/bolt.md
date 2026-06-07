@@ -1,0 +1,3 @@
+## 2024-03-24 - Avoiding Synchronous Blocking Subprocesses in Async FastAPI
+**Learning:** In async FastAPI applications like `server.py`, synchronous subprocess calls (e.g., `subprocess.run`, `subprocess.getoutput`) will block the event loop, causing severe latency degradation (~99% degradation reported in memory context) for concurrent requests.
+**Action:** Replaced synchronous calls within functions like `run_osascript` and intent handling logic with asynchronous alternatives using `await asyncio.create_subprocess_exec` (via the existing `run_cmd` wrapper) to ensure high concurrency and prevent UI stutter or request timeouts.
