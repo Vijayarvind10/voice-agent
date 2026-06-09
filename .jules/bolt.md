@@ -1,0 +1,3 @@
+## 2026-06-09 - Stop GC micro-stutters in Canvas animations
+**Learning:** High-frequency string interpolations (e.g. `` `rgba(${r}, ${g}, ${b}, ${a})` ``) and array instantiations (e.g. `new Uint8Array(...)`) inside a `requestAnimationFrame` loop cause severe Garbage Collection (GC) pressure, leading to micro-stutters.
+**Action:** Always hoist array instantiations out of animation loops (reuse the same buffer) and pre-calculate colors into an array (or mutate `globalAlpha` with a constant string) to eliminate unnecessary object allocations per frame.
