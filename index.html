@@ -2503,11 +2503,15 @@
           }));
         }
         function drawStars() {
+          sCtx.globalAlpha = 1.0;
           sCtx.clearRect(0, 0, canvas.width, canvas.height);
           stars.forEach(s => {
             s.a += s.s; if (s.a > 1) s.s = -Math.abs(s.s); if (s.a < 0.1) s.s = Math.abs(s.s);
             sCtx.beginPath(); sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            sCtx.fillStyle = `rgba(255,255,255,${s.a * 0.4})`; sCtx.fill();
+            // ⚡ Bolt: Use globalAlpha and static hex color instead of dynamic string interpolation to reduce GC pressure
+            sCtx.globalAlpha = s.a * 0.4;
+            sCtx.fillStyle = '#ffffff';
+            sCtx.fill();
           });
           requestAnimationFrame(drawStars);
         }
@@ -2685,6 +2689,10 @@
         /* ── Audio visualizer ─── */
         const visCtx = dom.micVis.getContext('2d');
         let visRAF = null;
+        // ⚡ Bolt: Hoist array allocation and color strings to avoid GC pressure in requestAnimationFrame
+        let visDataArray = null;
+        const visColors = ['rgba(100, 150, 255, 0.3)', 'rgba(150, 180, 255, 0.3)', 'rgba(200, 210, 255, 0.3)'];
+
         function startAudioVis() {
           // Bug 8 fix: track pending promise to prevent AudioContext leaks
           const micPromiseId = {};
@@ -2699,13 +2707,14 @@
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             analyser = audioCtx.createAnalyser();
             analyser.fftSize = 64;
+            visDataArray = new Uint8Array(analyser.frequencyBinCount);
             audioCtx.createMediaStreamSource(stream).connect(analyser);
             drawVis();
           }).catch(() => { });
         }
         function drawVis() {
-          if (!analyser) return;
-          const data = new Uint8Array(analyser.frequencyBinCount);
+          if (!analyser || !visDataArray) return;
+          const data = visDataArray;
           analyser.getByteFrequencyData(data);
           const w = dom.micVis.width, h = dom.micVis.height, cx = w / 2, cy = h / 2;
           visCtx.clearRect(0, 0, w, h);
@@ -2723,7 +2732,7 @@
               if (i === 0) visCtx.moveTo(x, y); else visCtx.lineTo(x, y);
             }
             visCtx.closePath();
-            visCtx.fillStyle = `rgba(${100+j*50}, ${150+j*30}, 255, 0.3)`;
+            visCtx.fillStyle = visColors[j];
             visCtx.fill();
           }
           visRAF = requestAnimationFrame(drawVis);

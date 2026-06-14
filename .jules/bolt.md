@@ -1,0 +1,3 @@
+## 2026-06-14 - Eliminate GC pressure in canvas animation loops
+**Learning:** In canvas animation loops (like `requestAnimationFrame`), dynamic string interpolation for colors (e.g., `\`rgba(x,y,z,a)\``) and re-allocating arrays (like `new Uint8Array(...)`) creates high Garbage Collection (GC) pressure, leading to micro-stutters and frame drops as objects are created and destroyed 60+ times per second.
+**Action:** When animating canvas, hoist array instantiations out of the loop and reuse the same buffer. Use static color strings or manipulate the `globalAlpha` context property instead of rapidly instantiating new interpolated strings.
