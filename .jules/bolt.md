@@ -1,0 +1,3 @@
+## 2024-05-24 - Canvas Animation Loops GC Pressure
+**Learning:** Per-frame string interpolation (like \`rgba(...)\`) and array allocation (like \`new Uint8Array()\`) cause significant Garbage Collection pressure and micro-stutters in this codebase's canvas animations due to the 60fps invocation rate.
+**Action:** Always hoist array instantiations out of the loop and reuse a global/component-level buffer. Use constant \`fillStyle\` strings or mutate \`globalAlpha\` instead of dynamic string interpolation.
