@@ -1,0 +1,3 @@
+## 2024-06-18 - Avoid array instantiations and string interpolations in requestAnimationFrame
+**Learning:** Found an anti-pattern specific to this codebase: dynamic array instantiations (like `new Uint8Array()`) and complex string interpolations (`rgba(..., ${alpha})`) in `requestAnimationFrame` loops (like `drawVis` and `drawStars`) create high Garbage Collection (GC) pressure. This results in micro-stutters during animations as the JS engine has to frequently clean up temporary objects.
+**Action:** Always hoist object/array allocations out of high-frequency animation loops and reuse them. Replace dynamic `fillStyle` strings with fixed colors and mutate `globalAlpha` instead to achieve the same visual effect without the string allocation overhead.
