@@ -1,0 +1,3 @@
+## 2024-10-24 - Blocking Subprocess Calls Stop the Event Loop
+**Learning:** Using synchronous `subprocess.run` or `subprocess.getoutput` inside `async def` FastAPI endpoint handlers completely stalls the ASGI event loop, causing massive latency spikes (e.g. up to 500ms block for a single curl command). This codebase heavily relies on async patterns (`asyncio.create_subprocess_exec` via `run_cmd`) which prevent blocking.
+**Action:** When invoking OS commands within an `async def` route or execution handler in this codebase, ALWAYS use `await run_cmd()` instead of the synchronous `subprocess` library functions to prevent server stalls.
