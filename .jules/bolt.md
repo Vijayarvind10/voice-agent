@@ -1,0 +1,3 @@
+## 2026-07-02 - JS Canvas Animation Loops GC Bottlenecks
+**Learning:** In fast animation loops (e.g., `requestAnimationFrame` running 60fps), generating strings via template literals (like `rgba(...)`) or instantiating new objects/arrays (like `new Uint8Array()`) on every frame creates enormous garbage collection (GC) pressure. This causes micro-stutters and drops in framerate.
+**Action:** When working on `requestAnimationFrame` canvas logic in JS, always hoist array and object instantiations to a higher scope to reuse them. Pre-calculate constant values, arrays, and strings. Avoid string interpolations per frame; prefer mutating `globalAlpha` combined with a constant string.
