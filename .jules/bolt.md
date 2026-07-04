@@ -1,0 +1,3 @@
+## 2024-03-24 - Reduce GC pressure in canvas animation loops
+**Learning:** In `requestAnimationFrame` canvas loops within `index.html` (like `drawStars` and `drawVis`), dynamically generating string interpolations for colors (e.g. `rgba()`) and re-instantiating arrays (`new Uint8Array()`) on every frame creates significant Garbage Collection (GC) pressure, leading to micro-stutters and frame drops.
+**Action:** Always hoist array instantiations (like `Uint8Array`) out of the animation loop so that a single buffer is reused globally. Avoid dynamic strings for styles by pre-calculating them into an array or by using a constant `fillStyle` and mutating `globalAlpha` instead.
