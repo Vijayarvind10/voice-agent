@@ -1,0 +1,3 @@
+## 2024-05-19 - Canvas Animation Garbage Collection Bottlenecks
+**Learning:** In `requestAnimationFrame` loops (like `drawStars` and `drawVis` in `index.html`), inline instantiations of arrays (e.g., `new Uint8Array(...)`) and string interpolation for colors (e.g., ``rgba(..., ${alpha})``) cause noticeable Garbage Collection (GC) pressure. This results in micro-stutters during rendering in this specific codebase context.
+**Action:** Always hoist object and array allocations out of animation loops. Precalculate static color strings if possible, or use constant `fillStyle` and mutate the context's `globalAlpha` property instead of generating new dynamic rgba/hsla strings per frame.
