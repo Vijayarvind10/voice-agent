@@ -1,0 +1,3 @@
+## 2025-05-24 - Canvas GC Pressure in animation loops
+**Learning:** In `requestAnimationFrame` loops (like `drawStars` and `drawVis`), continuous instantiation of arrays (`new Uint8Array()`) and dynamic string interpolations (e.g. `rgba()`) cause high garbage collection pressure which can lead to micro-stutters and drops in framerate.
+**Action:** Always hoist array instantiations out of animation loops, reusing the same buffer (e.g. `analyser.getByteFrequencyData(visDataArray)`). Avoid dynamic `rgba()` strings per-frame by using pre-calculated color arrays or by manipulating `globalAlpha` with a constant `fillStyle`.
